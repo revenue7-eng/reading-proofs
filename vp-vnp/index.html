@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VP &ne; VNP: a formal proof, as we read it</title>
+<meta name="description" content="Our reading of the formal proof that VP is not VNP, published in Anthropic's formal-math repository. A reader's account, not the authors'.">
+<style>
+  :root { --ink:#1d1d1b; --quiet:#5b5b57; --rule:#e3e1da; --bg:#fbfaf7; --accent:#2f5d8a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#ecebe6; --quiet:#a9a8a2; --rule:#3a3a37; --bg:#191918; --accent:#8fb6dc; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 18px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1 { font-size: 40px; line-height:1.15; margin:0 0 16px; font-weight: 600; }
+  .lede { font-size: 21px; color: var(--quiet); margin: 0 0 32px; }
+  h2 { font: 600 15px/1.4 system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--quiet); margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  .cta { display:inline-block; margin: 4px 0 8px; padding: 14px 22px; border-radius: 8px; background: var(--accent); color: var(--bg); text-decoration:none; font: 600 16px/1 system-ui, sans-serif; }
+  ul { padding-left: 20px; margin: 0 0 16px; }
+  li { margin: 0 0 8px; }
+  .status { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+  footer { margin-top: 64px; font: 12px/1.5 system-ui, sans-serif; color: var(--quiet); }
+</style>
+</head>
+<body>
+<main>
+  <h1>VP &ne; VNP</h1>
+  <p class="lede">A proof that the permanent has no small circuits has been published, written for a machine and with a paper beside it. We read it to see what it claims and how it is built.</p>
+  <p><a class="cta" href="statement.html">The statement, line by line</a> &nbsp; <a href="../index.html">All readings</a></p>
+  <h2>What this is</h2>
+  <p>In 1979 Leslie Valiant asked whether the permanent of a matrix, which looks like the determinant without its signs, can be computed by small arithmetic circuits as the determinant can. He put the question as the separation of two classes of polynomial families, VP and VNP. It is the algebraic counterpart of P versus NP, and it has stayed open since.</p>
+  <p>Anthropic has published, in its <a href="https://github.com/anthropics/formal-math/tree/main/vp-vnp">formal-math repository</a>, a proof that VP &ne; VNP over every field, with a lower bound of 2<sup>c&middot;(log m)<sup>4/3</sup></sup> gates for the permanent. The proof consists of about 73,000 lines of Lean code and a paper of about 70 pages, both credited to an internal Claude model.</p>
+  <h2>Status</h2>
+  <div class="status">
+  <p>The repository says that no mathematician has checked the proof, and that no machine checks that the statement file says what is claimed. The proof is machine checked by Lean and by a second, independent kernel. It has not been peer reviewed. This site is our reading; where it may be wrong, we say so.</p>
+  </div>
+  <h2>What it is not</h2>
+  <p>The result is about arithmetic circuits, which compute polynomials, not about Boolean circuits, which compute bits. It does not settle P versus NP, and it says nothing directly about cryptography.</p>
+  <h2>The parts</h2>
+  <ul>
+    <li><strong>The statement:</strong> <a href="statement.html">the 98 lines of Statement.lean, line by line</a>, read against Valiant's and Bürgisser's definitions.</li>
+  </ul>
+  <footer>
+    <p>Corrections are welcome: <a href="https://github.com/revenue7-eng/reading-proofs/issues">open an issue</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

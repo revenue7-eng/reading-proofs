@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The statement, line by line: VP &ne; VNP</title>
+<meta name="description" content="The 98 lines of Statement.lean in which the proof of VP &ne; VNP states its claim, read against Valiant's and Bürgisser's definitions: what each line says, where its conventions differ, and why the difference does not change the meaning.">
+<style>
+  :root { --ink:#1d1d1b; --quiet:#5b5b57; --rule:#e3e1da; --bg:#fbfaf7; --accent:#2f5d8a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#ecebe6; --quiet:#a9a8a2; --rule:#3a3a37; --bg:#191918; --accent:#8fb6dc; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 18px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1 { font-size: 40px; line-height:1.15; margin:0 0 16px; font-weight: 600; }
+  .lede { font-size: 21px; color: var(--quiet); margin: 0 0 32px; }
+  h2 { font: 600 15px/1.4 system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--quiet); margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  h2:target { color:var(--accent); }
+  h2 { scroll-margin-top: 24px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  .status { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+  .src { font: 14px/1.5 system-ui, sans-serif; color: var(--quiet); }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 4px 0 16px; }
+  pre code { font: inherit; }
+  .ln { color: var(--quiet); user-select: none; }
+  ul.refs { padding-left: 20px; font: 15px/1.5 system-ui, sans-serif; }
+  ul.refs li { margin: 0 0 8px; }
+  footer { margin-top: 64px; font: 12px/1.5 system-ui, sans-serif; color: var(--quiet); }
+</style>
+</head>
+<body>
+<main>
+<h1>The statement, line by line</h1>
+<p class="lede">Before asking whether a proof is right, ask what it proves. Here are the 98 lines in which the claim VP &ne; VNP is written for a machine, read against the definitions they are meant to capture.</p>
+<p><a href="index.html">VP &ne; VNP</a> &nbsp; <a href="../index.html">All readings</a></p>
+<div class="status">
+<p>Anthropic has published, in its <a href="https://github.com/anthropics/formal-math/tree/main/vp-vnp">formal-math repository</a>, a proof that VP &ne; VNP over every field, Valiant's conjecture of 1979. We read the version of commit <a href="https://github.com/anthropics/formal-math/commit/11b6c7e3c927df2658f513b6b68ea7f8929c62c5"><code>11b6c7e3c927df2658f513b6b68ea7f8929c62c5</code></a>, the merge of pull request 51. The lines below are the file with git object hash <code>e64db90a929defe35d5b76d6eaa9bc0c87843ad3</code>; this hash stays the same as long as these 98 lines do, whatever else changes in the repository. Run <code>git rev-parse 11b6c7e3:vp-vnp/Statement.lean</code> in a clone to check it. The paper and the Lean code are credited to an internal Claude model. The repository says that no mathematician has checked the proof, and that no machine checks that the statement file says what is claimed. That second check is a matter of reading, and this page is our reading of it. It is a careful reading, not a referee report.</p>
+</div>
+
+<h2 id="how">How to read this page</h2>
+<p>The file <a href="https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean">Statement.lean</a> is shown in full, cut into blocks, with its line numbers. It is reproduced under the Apache 2.0 license of the repository (<a href="https://github.com/anthropics/formal-math/blob/main/LICENSE">license</a>); the copyright notice is in its first lines. After each block we say what it means in words, which published definition it should match, and where its conventions differ from the usual ones. The sources are listed at the end.</p>
+<p>Our verdict comes first: we found no line that says something other than what is claimed. Where the file differs from the classical definitions, the difference is a convention, and for each one a published source shows that it does not change the meaning.</p>
+
+<h2 id="header">The header</h2>
+<pre><code><span class="ln"> 1</span>  /-
+<span class="ln"> 2</span>  Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+<span class="ln"> 3</span>  Released under Apache 2.0 license as described in the file LICENSE.
+<span class="ln"> 4</span>  SPDX-License-Identifier: Apache-2.0
+<span class="ln"> 5</span>  -/
+<span class="ln"> 6</span>  import Mathlib
+<span class="ln"> 7</span>
+<span class="ln"> 8</span>  /-!
+<span class="ln"> 9</span>  # Superpolynomial lower bounds for the permanent and the Hamiltonian cycle polynomial
+<span class="ln">10</span>
+<span class="ln">11</span>  Definitions and statements, using Mathlib only. The proofs are in Solution.lean.
+<span class="ln">12</span>  -/
+<span class="ln">13</span>
+<span class="ln">14</span>  open MvPolynomial
+<span class="ln">15</span>
+<span class="ln">16</span>  universe u
+<span class="ln">17</span>
+<span class="ln">18</span>  namespace Statement</code></pre>
+<p>The file uses only Mathlib, Lean's library of mathematics. Nothing from the proof is imported here, so every word in the statement has its ordinary Mathlib meaning. The fields in the statements below live in an arbitrary universe <code>u</code>; this is a technicality of Lean and makes the statements more general, not less.</p>
+<h2 id="circuits">Circuits</h2>
+<pre><code><span class="ln">20</span>  /-- `f` has an arithmetic circuit with at most `s` gates: a list of `s` polynomials contains `f`, and each of
+<span class="ln">21</span>  them is a variable, a constant, or the sum or product of two earlier ones (possibly the same one). Variables and
+<span class="ln">22</span>  constants count as gates. -/
+<span class="ln">23</span>  def Computes {R : Type u} {V : Type} [CommSemiring R] (f : MvPolynomial V R) (s : ℕ) : Prop :=
+<span class="ln">24</span>    ∃ l : ℕ → MvPolynomial V R,
+<span class="ln">25</span>      (∀ k &lt; s, (∃ v : V, l k = X v) ∨ (∃ a : R, l k = C a) ∨
+<span class="ln">26</span>        (∃ i &lt; k, ∃ j &lt; k, l k = l i + l j) ∨ (∃ i &lt; k, ∃ j &lt; k, l k = l i * l j)) ∧
+<span class="ln">27</span>      ∃ k &lt; s, l k = f</code></pre>
+<p>A circuit is a list of polynomials in which every entry is a variable, a constant, or the sum or product of two earlier entries. <code>Computes f s</code> says that some list of length <code>s</code> contains <code>f</code>. Entries may be reused, so these are circuits and not formulas, and the constants are arbitrary elements of the field. This is the standard model of arithmetic circuits.</p>
+<p><strong>A convention to notice.</strong> Here variables and constants count as gates. Valiant in 1979 and Bürgisser in his 2024 survey (Definition 2.1) count only the additions and multiplications. Ikenmeyer and Sanyal count all nodes, as this file does. The two counts differ by at most a factor of three, because every operation has two inputs, so at most twice as many inputs as operations are ever needed. For a lower bound of the form below this changes only the constant <code>c</code>. The factor of three is our own reasoning.</p>
+<p class="src">Sources: <a href="https://doi.org/10.1145/800135.804419">Valiant 1979</a>; <a href="https://arxiv.org/abs/2406.06217">Bürgisser 2024</a>, Definition 2.1; <a href="https://arxiv.org/abs/2102.07173">Ikenmeyer and Sanyal 2022</a>.</p>
+<h2 id="polys">The permanent and the Hamiltonian cycle polynomial</h2>
+<pre><code><span class="ln">29</span>  /-- The permanent of the generic `m × m` matrix. -/
+<span class="ln">30</span>  noncomputable def perm (F : Type u) [CommSemiring F] (m : ℕ) : MvPolynomial (Fin m × Fin m) F :=
+<span class="ln">31</span>    ∑ σ : Equiv.Perm (Fin m), ∏ i, X (σ i, i)
+<span class="ln">32</span>
+<span class="ln">33</span>  open Classical in
+<span class="ln">34</span>  /-- The Hamiltonian cycle polynomial: the sum over the permutations with a single cycle through all points. -/
+<span class="ln">35</span>  noncomputable def hc (F : Type u) [CommSemiring F] (m : ℕ) : MvPolynomial (Fin m × Fin m) F :=
+<span class="ln">36</span>    ∑ σ : Equiv.Perm (Fin m) with σ.IsCycleOn Set.univ, ∏ i, X (i, σ i)</code></pre>
+<p>The permanent of an m&times;m matrix of variables is the sum, over all permutations, of the products of one entry from each row and column. It looks like the determinant without the signs, and that small difference is the whole subject: the determinant has small circuits, and the conjecture is that the permanent does not.</p>
+<p><strong>A convention to notice.</strong> The file writes the product as <code>X (σ i, i)</code>, where the usual formula, and Valiant's, has the entry in row i and column σ(i). Replacing each permutation by its inverse turns one sum into the other, so the polynomial is the same. The paper says so itself (Appendix Q.3).</p>
+<p>The Hamiltonian cycle polynomial sums the same products, but only over permutations that form a single cycle through all m points, that is, over the Hamiltonian cycles of the complete directed graph. Mathlib's <code>IsCycleOn Set.univ</code> means exactly this: the permutation moves every point and any two points lie on one cycle. For m &ge; 2 these are the cycles of length m. Valiant defines both polynomials in this way, through cycle covers and Hamiltonian cycles of a graph with edge weights.</p>
+<p class="src">Sources: <a href="https://doi.org/10.1145/800135.804419">Valiant 1979</a>, Section 3; <a href="https://doi.org/10.1016/0304-3975(79)90044-6">Valiant, The complexity of computing the permanent, 1979</a>.</p>
+<h2 id="main">The main theorem</h2>
+<pre><code><span class="ln">38</span>  /-- More than `m ^ (c * (log₂ m) ^ (1/3))` gates. -/
+<span class="ln">39</span>  def Beyond (c : ℝ) (m s : ℕ) : Prop := (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) &lt; s
+<span class="ln">40</span>
+<span class="ln">41</span>  /-- **Main theorem.** There is an absolute constant `c &gt; 0`, and for each characteristic `p` an `m₀`, such
+<span class="ln">42</span>  that over every field of characteristic `p` and for every `m ≥ m₀` every circuit for `hc m`, and for
+<span class="ln">43</span>  `perm m` if `p ≠ 2`, has more than `m ^ (c * (log₂ m) ^ (1/3))` gates. -/
+<span class="ln">44</span>  def MainTheorem : Prop :=
+<span class="ln">45</span>    ∃ c : ℝ, 0 &lt; c ∧ ∀ p : ℕ, ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
+<span class="ln">46</span>      (Computes (hc F m) s → Beyond c m s) ∧ (p ≠ 2 → Computes (perm F m) s → Beyond c m s)</code></pre>
+<p>The bound says that every circuit has more than m<sup>c&middot;(log<sub>2</sub> m)<sup>1/3</sup></sup> gates. Written differently, this is 2<sup>c&middot;(log<sub>2</sub> m)<sup>4/3</sup></sup>: more than any polynomial in m, far less than exponential. It is enough to separate the classes, because a polynomial family has polynomial circuits.</p>
+<p><strong>The order of the quantifiers.</strong> It reads: there is a c &gt; 0, and for every characteristic p there is an m<sub>0</sub>, such that over every field of characteristic p and for every m &ge; m<sub>0</sub> the bound holds. So the constant c is one for all fields, the threshold depends only on the characteristic, and the claim is uniform over all fields of one characteristic. This is stronger than what the separation needs. If p is neither 0 nor a prime, no field has characteristic p and the claim is empty.</p>
+<p><strong>Why the condition p &ne; 2.</strong> The permanent is claimed to be hard only outside characteristic 2, while the Hamiltonian cycle polynomial is claimed to be hard in every characteristic. This is necessary. Signs disappear in characteristic 2, so there the permanent is the determinant, which has small circuits. Valiant noted the arithmetic form of this in 1979: the permanent of an integer matrix modulo 2<sup>k</sup> can be computed in polynomial time, and modulo 2 it equals the determinant. A claim about the permanent in characteristic 2 would be false, and the file does not make it.</p>
+<p class="src">Source for the characteristic 2 case: <a href="https://doi.org/10.1016/0304-3975(79)90044-6">Valiant, The complexity of computing the permanent</a>, Theorem 3.</p>
+<h2 id="approx">Approximate circuits</h2>
+<pre><code><span class="ln">48</span>  /-! ### Approximate circuits -/
+<span class="ln">49</span>
+<span class="ln">50</span>  /-- `f` is approximated by a circuit with at most `s` gates: a circuit over the Laurent series in `ε`
+<span class="ln">51</span>  computes some `q = f + ε * g`, where the coefficients of `g` are power series in `ε`. Here `a.coeff i` is
+<span class="ln">52</span>  the coefficient of `ε ^ i` in the series `a`. -/
+<span class="ln">53</span>  def Approximates {F : Type u} {V : Type} [Field F] (f : MvPolynomial V F) (s : ℕ) : Prop :=
+<span class="ln">54</span>    ∃ q : MvPolynomial V (LaurentSeries F), Computes q s ∧
+<span class="ln">55</span>      ∀ (d : V →₀ ℕ) (i : ℤ), i ≤ 0 → (coeff d q).coeff i = if i = 0 then coeff d f else 0
+<span class="ln">56</span>
+<span class="ln">57</span>  /-- **Main theorem, approximate form.** The same bound, for circuits that only approximate. -/
+<span class="ln">58</span>  def MainTheoremApprox : Prop :=
+<span class="ln">59</span>    ∃ c : ℝ, 0 &lt; c ∧ ∀ p : ℕ, ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
+<span class="ln">60</span>      (Approximates (hc F m) s → Beyond c m s) ∧ (p ≠ 2 → Approximates (perm F m) s → Beyond c m s)</code></pre>
+<p>Here the circuit may use constants from the Laurent series in a new variable &epsilon;, and it only has to compute f up to terms that vanish with &epsilon;: the result is f plus &epsilon; times something without negative powers of &epsilon;. This is the classical notion of approximative, or border, complexity. Bürgisser defines it over an arbitrary field through rational functions in &epsilon; that are defined at &epsilon; = 0, and shows (Lemma 5.6) that one may equivalently work with power series and Laurent series, which is exactly the form used here. Over the complex numbers this is the same as taking the topological closure (Theorem 2.4 of the same paper, with one direction due to Alder).</p>
+<p><strong>A convention to notice.</strong> In Bürgisser's definition constants are free; here, as above, they count as gates. This is the same convention as for ordinary circuits and changes only constants.</p>
+<p class="src">Sources: <a href="https://arxiv.org/abs/1812.06828">Bürgisser, The complexity of factors of multivariate polynomials</a> (updated version), Definition 2.1, Lemma 5.6, Theorem 2.4; <a href="https://arxiv.org/abs/1605.02815">Grochow, Mulmuley and Qiao 2016</a>.</p>
+<h2 id="classes">Valiant's classes</h2>
+<pre><code><span class="ln">62</span>  /-! ### Valiant&#x27;s classes -/
+<span class="ln">63</span>
+<span class="ln">64</span>  /-- A family of polynomials, with finitely many variables for every `n`. -/
+<span class="ln">65</span>  structure Family (F : Type u) [CommSemiring F] where
+<span class="ln">66</span>    /-- the variables of the `n`-th polynomial -/
+<span class="ln">67</span>    vars : ℕ → Type
+<span class="ln">68</span>    /-- finitely many -/
+<span class="ln">69</span>    [fin : ∀ n, Fintype (vars n)]
+<span class="ln">70</span>    /-- the `n`-th polynomial -/
+<span class="ln">71</span>    poly : ∀ n, MvPolynomial (vars n) F
+<span class="ln">72</span>
+<span class="ln">73</span>  attribute [instance] Family.fin
+<span class="ln">74</span>
+<span class="ln">75</span>  /-- VP: the number of variables, the degree and the circuit size are polynomially bounded in `n`. -/
+<span class="ln">76</span>  def VP (F : Type u) [CommSemiring F] : Set (Family F) :=
+<span class="ln">77</span>    {f | ∃ a : ℕ, ∀ n, Fintype.card (f.vars n) ≤ n ^ a + a ∧ (f.poly n).totalDegree ≤ n ^ a + a ∧
+<span class="ln">78</span>      Computes (f.poly n) (n ^ a + a)}</code></pre>
+<p>A family is a sequence of polynomials, the n-th with finitely many variables. VP is the class of families whose number of variables, degree and circuit size are all bounded by a polynomial in n, here written n<sup>a</sup> + a. This is Valiant's class of p-computable families: a p-family, with polynomially many variables and polynomial degree, whose circuit complexity grows polynomially. Bürgisser's survey defines VP through a stricter kind of circuit and notes (Remark 2.10) that bounding the degree of the polynomial instead gives the same class; the file uses that form.</p>
+<p class="src">Sources: <a href="https://arxiv.org/abs/2406.06217">Bürgisser 2024</a>, Remark 2.10; Bürgisser, On the structure of Valiant's complexity classes, DMTCS.</p>
+<pre><code><span class="ln">80</span>  /-- The closure of VP: the same with approximating circuits. -/
+<span class="ln">81</span>  def VPBar (F : Type u) [Field F] : Set (Family F) :=
+<span class="ln">82</span>    {f | ∃ a : ℕ, ∀ n, Fintype.card (f.vars n) ≤ n ^ a + a ∧ (f.poly n).totalDegree ≤ n ^ a + a ∧
+<span class="ln">83</span>      Approximates (f.poly n) (n ^ a + a)}</code></pre>
+<p>The closure of VP is the same class with approximating circuits. This matches Bürgisser's Definition 4.2.</p>
+<pre><code><span class="ln">85</span>  /-- VNP: the families `f n = ∑ g n (x, e)`, as polynomials, the sum over all vectors `e` of `r n` bits,
+<span class="ln">86</span>  for some family `g` in VP. -/
+<span class="ln">87</span>  def VNP (F : Type u) [CommSemiring F] : Set (Family F) :=
+<span class="ln">88</span>    {f | ∃ (r : ℕ → ℕ) (g : ∀ n, MvPolynomial (f.vars n ⊕ Fin (r n)) F),
+<span class="ln">89</span>      ({ vars := fun n =&gt; f.vars n ⊕ Fin (r n), poly := g } : Family F) ∈ VP F ∧
+<span class="ln">90</span>        ∀ n, f.poly n = ∑ e : Fin (r n) → Bool, aeval (Sum.elim X fun i =&gt; if e i then 1 else 0) (g n)}</code></pre>
+<p>VNP is the class of families obtained from a VP family by summing over all 0/1 values of some extra variables. The number r(n) of extra variables has no bound of its own, but it needs none: the family g has to be in VP, so its number of variables, and with it r(n), is polynomially bounded.</p>
+<p><strong>A convention to notice.</strong> Valiant's original definition of these families, called p-definable, sums over a family given by formulas of polynomial size, not circuits, and also admits projections of such families. Bürgisser's survey shows (Proposition 2.28) that taking formulas or circuits for g gives the same class, and the definition by sums over circuits is the one in current use. The completeness of the permanent and of the Hamiltonian cycle polynomial for this class, which Valiant proved, is used inside the proof; the statement does not depend on it.</p>
+<p class="src">Sources: <a href="https://doi.org/10.1145/800135.804419">Valiant 1979</a>; <a href="https://arxiv.org/abs/2406.06217">Bürgisser 2024</a>, Definition 2.25 and Proposition 2.28; <a href="https://arxiv.org/abs/2102.07173">Ikenmeyer and Sanyal 2022</a>.</p>
+<h2 id="separation">The separation</h2>
+<pre><code><span class="ln">92</span>  /-- **VP ≠ VNP**: over every field VP is a proper subset of VNP. -/
+<span class="ln">93</span>  def Separation : Prop := ∀ (F : Type u) [Field F], VP F ⊂ VNP F
+<span class="ln">94</span>
+<span class="ln">95</span>  /-- Over every field VNP is not contained in the closure of VP. -/
+<span class="ln">96</span>  def SeparationClosure : Prop := ∀ (F : Type u) [Field F], ¬ VNP F ⊆ VPBar F
+<span class="ln">97</span>
+<span class="ln">98</span>  end Statement</code></pre>
+<p><code>VP F &sub; VNP F</code> is Mathlib's strict inclusion: VP is contained in VNP and is not equal to it. That is the conjecture, stated over every field at once. The second line says more: VNP is not even contained in the closure of VP. Bürgisser notes that this is a strengthening of Valiant's conjecture. Whether the closure of VP is itself contained in VNP is not known.</p>
+<h2 id="machine">What a machine checks, and what it does not</h2>
+<p>The repository checks three things automatically. The Lean kernel, and a second, independently written kernel, check that the proofs are correct. A tool called Comparator checks that the theorems proved in <code>Solution.lean</code> are exactly the ones stated in <code>Challenge.lean</code>, which states them with the definitions of this file and with <code>sorry</code> in place of the proofs. Only Lean's three standard axioms are permitted.</p>
+<p>None of this checks that these 98 lines mean what a mathematician means by VP &ne; VNP. A wrong definition would be proved just as happily as a right one. That is the check this page does, by reading each definition against the published one. We found that the file says what it claims, with the conventions noted above.</p>
+<p>Whether the proof itself is right is a separate question, and this page does not answer it.</p>
+<h2 id="sources">Sources</h2>
+<ul class="refs">
+<li>L. G. Valiant, Completeness classes in algebra, STOC 1979, 249-261. <a href="https://doi.org/10.1145/800135.804419">doi</a></li>
+<li>L. G. Valiant, The complexity of computing the permanent, Theoretical Computer Science 8 (1979) 189-201. <a href="https://doi.org/10.1016/0304-3975(79)90044-6">doi</a></li>
+<li>P. Bürgisser, Completeness classes in algebraic complexity theory, 2024. <a href="https://arxiv.org/abs/2406.06217">arXiv:2406.06217</a></li>
+<li>P. Bürgisser, The complexity of factors of multivariate polynomials, Foundations of Computational Mathematics 4 (2004); updated version <a href="https://arxiv.org/abs/1812.06828">arXiv:1812.06828</a></li>
+<li>P. Bürgisser, On the structure of Valiant's complexity classes, Discrete Mathematics and Theoretical Computer Science. <a href="https://dmtcs.episciences.org/260">DMTCS</a></li>
+<li>C. Ikenmeyer, A. Sanyal, A note on VNP-completeness and border complexity, Information Processing Letters 176 (2022). <a href="https://arxiv.org/abs/2102.07173">arXiv:2102.07173</a></li>
+<li>J. A. Grochow, K. D. Mulmuley, Y. Qiao, Boundaries of VP and VNP, ICALP 2016. <a href="https://arxiv.org/abs/1605.02815">arXiv:1605.02815</a></li>
+<li>The proof: <a href="https://github.com/anthropics/formal-math/tree/main/vp-vnp">anthropics/formal-math, vp-vnp</a>, with the paper and the Lean code.</li>
+</ul>
+<footer>
+<p>Corrections are welcome: <a href="https://github.com/revenue7-eng/reading-proofs/issues">open an issue</a>.</p>
+</footer>
+</main>
+</body>
+</html>
