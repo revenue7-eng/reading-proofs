@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The shorter proof: what changed</title>
+<meta name="description" content="A second formal proof of the Riemann Hypothesis by the same method, about 76,000 lines instead of an archive of 175,000 files. What it keeps from the archive, what it replaces, and what we could not decide. Our reading.">
+<style>
+  :root { --ink:#1d1d1b; --quiet:#5b5b57; --rule:#e3e1da; --bg:#fbfaf7; --accent:#2f5d8a; --pink:#f9d9df; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#ecebe6; --quiet:#a9a8a2; --rule:#3a3a37; --bg:#191918; --accent:#8fb6dc; --pink:#4a2f35; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 18px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1 { font-size: 40px; line-height:1.15; margin:0 0 16px; font-weight: 600; }
+  .lede { font-size: 21px; color: var(--quiet); margin: 0 0 32px; }
+  h2 { font: 600 15px/1.4 system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--quiet); margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  h3 { font-size: 20px; margin: 26px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul { padding-left: 22px; margin: 0 0 16px; }
+  li { margin: 0 0 8px; }
+  .status { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  footer { margin-top: 64px; font: 12px/1.5 system-ui, sans-serif; color: var(--quiet); }
+  table { width:100%; border-collapse: collapse; font: 14px/1.45 system-ui, sans-serif; margin: 4px 0 16px; }
+  th, td { text-align:left; padding: 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--quiet); font-weight: 600; }
+  td:first-child { font-weight: 600; width: 16%; }
+  td:last-child { color: var(--quiet); width: 17%; }
+  tr.changed td:nth-child(3) { background: var(--pink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>The shorter proof: what changed</h1>
+  <p class="lede">Five days after the archive, a second formal proof appeared: the same method, written again, about 76,000 lines of Lean. We set it against our map of the archive to see what the method really needs.</p>
+  <p><a href="index.html">The architecture of a proof</a> &nbsp; <a href="map.html">The map</a> &nbsp; <a href="compare.html">Stepanov, side by side</a></p>
+
+  <h2>What this is</h2>
+  <p>On 25 November 2026 Luke Sernau published <a href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>, one commit, <code>72fead10</code>. It holds two versions of a proof of the generalized Riemann Hypothesis for Dirichlet L-functions: a readable one of about 300,000 lines and a compact one, <code>grh-compact</code>, of about 76,000 lines of code. The repository says it follows the archive's method and that many steps are proved by other arguments. The Lean and the documents were written by Claude.</p>
+  <p>The figure "229 times shorter" that went round the news divides all the files of the archive by the compact version. The two are different texts of one method, and the archive was counted as a whole, not as what the final theorem uses. Most of the difference is dead branches of the archive, denser Lean, and shorter connecting arguments. The comparison below is about the mathematics, not the line count.</p>
+
+  <h2>Status</h2>
+  <div class="status">
+  <p>The final statement is the Mathlib definition of the Riemann Hypothesis. Several people checked the same commit independently: Andrew Sutherland (<a href="https://math.mit.edu/~drew/shortgrh/">his report</a>: both versions compile, three standard axioms, three independent kernels accept them) and Michael Rubinstein (<a href="https://github.com/mrubinst/grh-lean-compact-check">his check</a>: 794 modules, all accepted by the kernel). Tomasz Naskręcki has written <a href="https://nasqret.github.io/riemann-rev/writeup/">a human-readable account</a> of the compact version, produced by AI agents and checked by programs, not by people. No one has reviewed the mathematics as a referee would. We did not build the proof ourselves.</p>
+  </div>
+
+  <h2>The same skeleton</h2>
+  <p>The top of the argument is the one on <a href="primes-to-zeros.html">our map</a>. No zeros with real part above 1/2 follows from a one-sided criterion and a lemma of Landau's type. That follows from a bound of about x<sup>&minus;1/2</sup> on a smoothed sum over prime powers. That bound follows from one inequality between the error in the prime count and a budget. The saving of x<sup>&minus;1/2</sup> comes, as before, from dividing by the length of the ladder, m &ge; &radic;x: <a href="balance.html">the balance</a> is unchanged.</p>
+  <p>The main inequality bounds one covolume from two sides. From above: the family of lifts is nearly complete and the lifts are short and nearly whole. From below: whole-number objects cannot be short. Set against each other, the large terms cancel and the error in the prime count is what remains.</p>
+
+  <h2>Side by side</h2>
+  <p>Left: the archive, as on our map. Right: the compact version. Shaded rows are where the compact version does something different. The last column says how we know: from the Lean statement, from the comment at the head of a Lean file, from Naskręcki's account, or from the literature.</p>
+  <table>
+    <tr><th>Role</th><th>The archive</th><th>The compact version</th><th>How we know</th></tr>
+    <tr><td>The balance</td><td>x/m against m, m about &radic;x</td><td>the same: the saving is the division by m &ge; &radic;x</td><td>Naskręcki's account</td></tr>
+    <tr><td>The gain at each prime</td><td><a href="frobenius.html">a CM field</a>, divisibility at inert primes</td><td>the same: Taylor coefficients of theta functions of a CM curve are divisible by an explicit power of each inert prime</td><td>Naskręcki's account; we did not read this chapter in Lean</td></tr>
+    <tr><td>The size</td><td><a href="size.html">the Chowla&ndash;Selberg period</a></td><td>the same period</td><td>Naskręcki's account</td></tr>
+    <tr class="changed"><td>The prohibition</td><td><a href="prohibition.html">Bost's slope inequality</a></td><td>no slope inequality: Hadamard's inequality from above, and the product formula for a ratio of Gram determinants from below</td><td>Lean statements</td></tr>
+    <tr class="changed"><td>Spreading the images</td><td>a nearly orthogonal frame (<code>LinkS</code>): near orthogonality of Bessel Poincaré series</td><td>the same kind of estimate, put to a new use: a second moment of Poincaré series with constant one makes the translates a nearly tight frame, so that a few of them span almost all rows</td><td>Lean statements and file headers</td></tr>
+    <tr class="changed"><td>The ladder</td><td><a href="ladder.html">theta lifts up a Witt tower</a>, with a Siegel&ndash;Weil step on each rung</td><td>one "exchange theorem" for complementary ranks: a lift and a descent commute up to a constant whose square is a product of Hecke L-values</td><td>Lean statement; proof read by its file headers</td></tr>
+    <tr class="changed"><td>One price for every l</td><td><a href="integer.html">Selmer groups bounded case by case</a>; the infinite case closed by one integer NN</td><td>for each prime l its own twist is chosen that makes the Selmer groups short; what remains is paid by the l-adic valuations of a few fixed integers, so no special integer is needed</td><td>Lean statements and definitions</td></tr>
+    <tr><td>The family</td><td><a href="family.html">a filter picks the data</a></td><td>data built directly: scales, primes in short intervals of progressions, Behrend-type sets</td><td>Naskręcki's account</td></tr>
+  </table>
+
+  <h2>What the comparison shows</h2>
+  <h3>Bost's inequality was a choice</h3>
+  <p>On our map the prohibition is Bost's slope inequality. The compact version does without it: an upper bound by Hadamard's inequality and a lower bound by the product formula are enough, once the family of lifts is nearly complete. The plain fact underneath stays the same: a nonzero whole number is at least 1.</p>
+  <h3>The spreading was not a choice</h3>
+  <p>The nearly orthogonal frame survives, in another role. In the archive it spread the images so that the slope inequality controls every direction. In the compact version it is what makes a few translates span almost all rows. In both, the estimate at its heart is a second moment of Poincaré series whose main term has constant one up to a tiny error: with a constant of 2 the argument would not close. We now think this estimate deserves more weight than our map gave it (see below).</p>
+  <h3>The hardest case became a choice of twist</h3>
+  <p>The archive closed its one infinite case with <a href="integer.html#the-integer">a single nonzero integer</a>. The compact version avoids the case: for each prime l it picks a twist of order a power of l under which the Selmer groups are short, runs Ribet's method over the whole pencil of twists at once, and only then picks the point. The losses at each l are valuations of fixed integers, and a sum of v<sub>l</sub>(a)&middot;log l over primes l is at most log a. The even part of the Selmer groups, where Vandiver's conjecture lives, is not bounded at all: it is killed by choosing auxiliary primes one by one. As we read the literature, each of these tools is known in kind; what is new is how they are combined.</p>
+
+  <h2>Open questions</h2>
+  <p>Two statements in the compact version look to us like real theorems rather than assembly. We cannot judge whether they are new; that needs a specialist.</p>
+  <ul>
+    <li><strong>The exchange theorem.</strong> Its file header says such identities were known for trivial characters and for small orthogonal groups. For unitary dual pairs the Weil representation depends on a choice of splitting characters, and it seems possible to us that a twist by &nu;&#8728;det is absorbed by changing that choice, which would bring the statement close to known Siegel&ndash;Weil identities. We have not been able to settle this.</li>
+    <li><strong>The second moment with constant one.</strong> In the compact version it is an upper bound in any rank, obtained from the exact Siegel formula summed over a whole genus and a sieve with positive kernels that loses almost nothing. The headers say the rank-one analogue with a sharp diagonal term is known, and that spectral large sieves lose a constant. The archive has an estimate of the same kind in its theorem S. On <a href="prohibition.html">the prohibition page</a> we marked every piece of the frame as known; that may have been too quick.</li>
+  </ul>
+
+  <h2>"No published place" is not a gap</h2>
+  <p>Naskręcki's account lists four results that the proof uses and for which no published source is confirmed: a zero-free region for quadratic twists, and three facts in the chapter on twists, among them a bound on the odd part of Tate&ndash;Shafarevich groups by one explicit integer. All four are proved in the Lean code. "No published place" means only that a reader checking the argument against the literature, without Lean, will find nothing to cite there. It says nothing about the correctness of the formal proof.</p>
+  <p>For the first of the four we think a published route exists, through Heath-Brown's quadratic large sieve of 1995, and have asked about it in <a href="https://github.com/nasqret/riemann-rev/issues/18">an issue on Naskręcki's repository</a>. It is a question, not a correction.</p>
+
+  <h2>What we have and have not read</h2>
+  <p class="status">We read the top of the argument in Naskręcki's account in full, and three chapters of the compact version (spreading, the exchange theorem, the twists) through their Lean statements and the comments at the head of each file, not through the proofs. The chapter on divisibility and size we know only from Naskręcki's account. The literature we compared against is listed by its abstracts and the parts we could open; papers were not read in full. This page is our reading, not the author's account.</p>
+
+  <footer>
+    <p>Corrections are welcome: <a href="https://github.com/revenue7-eng/reading-proofs/issues">open an issue</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
